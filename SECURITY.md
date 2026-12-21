@@ -26,3 +26,7 @@ Reports are especially useful for:
 - cross-project data contamination or destructive migration.
 
 Provider availability, model quality, and prompt-only output disagreements are usually product issues unless they cross a trust boundary or cause an unauthorized side effect.
+
+## Dependency audit status
+
+The current result of the npm dependency audit, and the findings that remain open with their justification, are recorded in [docs/SECURITY_AUDIT_STATUS.md](docs/SECURITY_AUDIT_STATUS.md).

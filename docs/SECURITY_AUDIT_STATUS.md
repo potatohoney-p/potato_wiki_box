@@ -1,0 +1,66 @@
+# Dependency audit status
+
+Last updated: 2026-12-21. This file records the state of the npm dependency
+audit that CI runs (`.github/workflows/ci.yml`, step "Dependency audit") and
+what is still open. Advisory databases change daily, so re-run the commands
+below before relying on these numbers.
+
+## Measurement
+
+- Base commit: `0067878` (before), branch `portfolio-upgrade-2026-12` with the
+  dependency commit applied (after).
+- Environment: Windows 11, Node 26.1.0, npm 11.13.0, after a clean `npm ci` and
+  `npm ci --prefix mcp-server`. CI uses Node 22 on ubuntu-22.04; CI has not yet
+  run on this change.
+- Commands:
+
+```bash
+npm audit --audit-level=high
+npm --prefix mcp-server audit --audit-level=high
+```
+
+| Package root | Before (exit code, findings) | After (exit code, findings) |
+| --- | --- | --- |
+| `/` | 1: 40 (3 critical, 17 high, 13 moderate, 7 low) | 0: 6 low |
+| `mcp-server/` | 1: 10 (2 critical, 5 high, 3 moderate) | 0: 2 moderate |
+
+## What changed
+
+1. `shadcn` moved from `dependencies` to `devDependencies`. The application
+   uses only its stylesheet: `src/index.css` contains
+   `@import "shadcn/tailwind.css";`. Tailwind resolves that import during
+   `vite build`. No JavaScript or TypeScript file imports `shadcn`, and the
+   built `dist/assets/*.js` files contain neither `shadcn` nor `ts-morph`.
+   Tauri ships `dist/` and the bundled MCP server, not `node_modules`. All
+   workflows install with `npm ci`, which includes dev dependencies, so the
+   build is unaffected. This move alone reduced
+   `npm audit --omit=dev --audit-level=high` from 38 findings to 18.
+2. `npm audit fix` (without `--force`) in the root and in `mcp-server/`. It
+   updated packages only within the semver ranges in `package.json`. Notable
+   results: dompurify 3.4.12 to 3.5.2 (shipped in the webview through mermaid),
+   prosemirror-view 1.41.8 to 1.44.4, vite 8.1.4 to 8.4.5, cross-spawn 7.0.6 to
+   7.1.2, `@modelcontextprotocol/sdk` 1.29.0 to 1.32.3 (in `mcp-server/`), and
+   shadcn 4.14.0 to 4.24.1. In shadcn 4.24.1, `tailwind.css` only adds a
+   `prefers-reduced-motion` rule to the shimmer utility.
+3. `npm update @milkdown/kit @milkdown/theme-nord`. `npm audit fix` moved
+   `@milkdown/react` to 7.26.1, which drops its `@milkdown/crepe` dependency and
+   with it the vulnerable `vue` server renderer. That left two copies of
+   `@milkdown/core` (7.20.0 and 7.26.1), and `npm run typecheck` failed with
+   TS2322 in `src/components/editor/wiki-editor.tsx`. Updating the rest of the
+   Milkdown family to 7.26.1, still inside the declared `^7.20.0` ranges, gives
+   one `@milkdown/core` again.
+
+No TypeScript major version, Rust crate, or version field was changed.
+
+After the change, all of these exit 0: `npm run typecheck`, `npm run test:mocks`
+(114 files, 1,580 tests passed), `npm run mcp:test` (14 passed), `npm run docs:check`,
+`npm run build`, and `node --check extension/popup.js`.
+
+## Still open
+
+| Finding | Severity | Why it remains | Review by |
+| --- | --- | --- | --- |
+| `katex` 0.11.0 - 0.18.1, [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7), reached directly and through `mermaid`, `rehype-katex`, `remark-math`, `micromark-extension-math`, and `@milkdown/plugin-math` | low (6 entries) | npm reports no fixed katex release. The fixes npm suggests are a mermaid major upgrade (13.0.0) and a `rehype-katex` downgrade (1.2.0); both are out of scope here. | 2027-03-31 |
+| `@hono/node-server` 1.19.10 - 2.1.5 (GHSA-rmxm-3fg6-px4f, GHSA-jpvv-r467-5p4w, GHSA-qv5m-9pm6-hqp3), through `@modelcontextprotocol/sdk` in `mcp-server/` | moderate (2 entries) | Pinned to 2.0.11 by the `overrides` entry added in `d509fdd`, so `npm audit fix` cannot move it. The MCP server uses only `StdioServerTransport` (`mcp-server/src/index.ts`), and the bundled `mcp-server/dist/index.js` contains no `hono` code. Raising the override needs a compatibility check against the MCP SDK. | 2027-03-31 |
+| Rust crates (`src-tauri/Cargo.lock`) | not measured | `cargo audit` is not installed in the environment used here. The Rust dependency group update is blocked by an API break (`error::Error::Http`, E0599) and was not attempted. | 2027-03-31 |
+| Open Dependabot pull requests | n/a | Not merged or closed by this change. Many target packages updated here. The grouped frontend update, which raises `typescript` to `^7.0.2`, fails with TS5102 (`baseUrl` removed, `tsconfig.app.json`) and needs a separate change. | 2027-03-31 |
