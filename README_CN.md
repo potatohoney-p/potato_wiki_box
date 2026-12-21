@@ -6,6 +6,8 @@
 
 <p align="center"><strong>将资料转化为可检查知识库的本地优先 AI 工作空间。</strong></p>
 
+<p align="center">Based on <a href="https://github.com/nashsu/llm_wiki">LLM Wiki</a> by Yong Su (GPL-3.0).</p>
+
 <p align="center">
   <a href="https://github.com/potatohoney-p/potato_wiki_box/actions/workflows/ci.yml"><img alt="CI 状态" src="https://github.com/potatohoney-p/potato_wiki_box/actions/workflows/ci.yml/badge.svg?branch=main"></a>
 </p>
@@ -17,6 +19,10 @@
 </p>
 
 potato box 导入文档，生成结构化 Markdown 页面，维护链接与来源，并提供搜索、审核、健康检查、备份和恢复。项目本身是普通文件夹，可直接用于 Git、Obsidian 和其他 Markdown 工具。
+
+## 与 LLM Wiki 的关系
+
+potato box 是 Yong Su 的 [LLM Wiki](https://github.com/nashsu/llm_wiki)（GPL-3.0）的修改版本，基于 LLM Wiki v0.4.24（提交 `d0437e8`，2026-06-16），并保留了完整的上游提交历史。v0.4.24 之后的上游变更未合并到本仓库。大部分代码来自上游。修改内容、测量方法和逐提交记录见 [docs/DIFFERENCES_FROM_UPSTREAM.md](docs/DIFFERENCES_FROM_UPSTREAM.md)。
 
 ![potato box 知识图谱](assets/readme/workspace-graph.png)
 
@@ -68,4 +74,4 @@ npm run tauri build
 
 ## 许可证与来源
 
-potato box 采用 GNU GPL v3.0。完整条款见 [LICENSE](LICENSE)，必须保留的来源与第三方说明见 [NOTICE](NOTICE)。
+potato box 采用 GNU GPL v3.0 only。本项目修改自 LLM Wiki，其版权声明为 `LLM Wiki — Copyright (C) 2024-2026 Yong Su`；修改部分版权归 Copyright (C) 2026 potato box contributors。完整条款见 [LICENSE](LICENSE)，必须保留的来源与第三方说明见 [NOTICE](NOTICE)。

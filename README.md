@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  Based on <a href="https://github.com/nashsu/llm_wiki">LLM Wiki</a> by Yong Su (GPL-3.0).
+</p>
+
+<p align="center">
   A local-first AI workspace built on Markdown, explicit provenance, and human review.
 </p>
 
@@ -31,6 +35,12 @@
 potato box imports documents and web material, turns them into structured Markdown pages, and keeps the links, sources, review state, and operational history needed to trust the result. The project remains an ordinary folder that works with Git, Obsidian, scripts, and any editor you already use.
 
 It is designed for durable research, not disposable chat. Conversations can use project context, while the lasting knowledge lives in files you can read, diff, repair, and move without potato box.
+
+## Relationship to LLM Wiki
+
+potato box is a modified version of [LLM Wiki](https://github.com/nashsu/llm_wiki) by Yong Su, licensed under GPL-3.0. It starts from LLM Wiki v0.4.24 (commit `d0437e8`, 2026-06-16) and keeps the full upstream commit history. Upstream changes made after v0.4.24 are not merged here.
+
+Most of the code is upstream work. In a line comparison against v0.4.24, 11.8% of the non-lockfile text lines at commit `0067878` are new or changed. For code lines, including tests, the share is 9.3%. The method, the per-commit record, and the list of changes are in [docs/DIFFERENCES_FROM_UPSTREAM.md](docs/DIFFERENCES_FROM_UPSTREAM.md). The main additions are a rebrand with migration of existing project state, an authenticated browser-clipper queue, project backup and restore, a Knowledge Health view, local API and durability hardening, and CI and governance documents.
 
 ## What makes it different
 
@@ -246,4 +256,6 @@ Additional project documents:
 
 ## License and acknowledgements
 
-potato box is licensed under the GNU General Public License v3.0 only. See [LICENSE](LICENSE) for the complete terms and [NOTICE](NOTICE) for required provenance and third-party acknowledgements.
+potato box is licensed under the GNU General Public License v3.0 only. It is a modified version of LLM Wiki, whose copyright notice is `LLM Wiki — Copyright (C) 2024-2026 Yong Su`. Modifications are Copyright (C) 2026 potato box contributors.
+
+See [LICENSE](LICENSE) for the complete terms and [NOTICE](NOTICE) for required provenance and third-party acknowledgements. NOTICE also records that the upstream MCP server declared the MIT license, and the licenses of the bundled `extension/Readability.js` (Apache-2.0) and `extension/Turndown.js` (MIT).
