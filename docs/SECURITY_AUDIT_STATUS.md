@@ -8,9 +8,11 @@ below before relying on these numbers.
 ## Measurement
 
 - Commits: `0067878` (before) and `c6a5dc2`, the dependency commit (after).
+  The last column is the commit that raised the `@hono/node-server` override
+  (item 4 below; `git log -1 -- mcp-server/package.json`).
 - Environment: Windows 11, Node 26.1.0, npm 11.13.0, after a clean `npm ci` and
   `npm ci --prefix mcp-server`. CI uses Node 22 on ubuntu-22.04; CI has not yet
-  run on this change.
+  run on these changes.
 - Commands:
 
 ```bash
@@ -18,10 +20,10 @@ npm audit --audit-level=high
 npm --prefix mcp-server audit --audit-level=high
 ```
 
-| Package root | Before (exit code, findings) | After (exit code, findings) |
-| --- | --- | --- |
-| `/` | 1: 40 (3 critical, 17 high, 13 moderate, 7 low) | 0: 6 low |
-| `mcp-server/` | 1: 10 (2 critical, 5 high, 3 moderate) | 0: 2 moderate |
+| Package root | `0067878` (exit code, findings) | `c6a5dc2` | Override raised |
+| --- | --- | --- | --- |
+| `/` | 1: 40 (3 critical, 17 high, 13 moderate, 7 low) | 0: 6 low | 0: 6 low |
+| `mcp-server/` | 1: 10 (2 critical, 5 high, 3 moderate) | 0: 2 moderate | 0: none |
 
 ## What changed
 
@@ -56,10 +58,25 @@ npm --prefix mcp-server audit --audit-level=high
    `src/components/editor/wiki-editor.tsx`. Updating the rest of the Milkdown
    family to 7.26.1, still inside the declared `^7.20.0` ranges, gives one
    `@milkdown/core` again.
+4. In a follow-up commit, the `@hono/node-server` override (added in
+   `d509fdd`) was raised from 2.0.11 to 2.1.13 in both `package.json` files.
+   2.0.11 was inside the ranges of GHSA-rmxm-3fg6-px4f (`>=1.19.10 <2.1.3`),
+   GHSA-jpvv-r467-5p4w and GHSA-qv5m-9pm6-hqp3 (both `>=2.0.0 <2.1.6`), and
+   the override kept `npm audit fix` from moving it. 2.1.13 is inside the
+   range `^1.19.9 || ^2.0.5` that `@modelcontextprotocol/sdk` 1.32.3 declares,
+   and its peer range `hono ^4 || ^5.0.0-0` accepts the installed hono 4.13.27.
+   The MCP server uses only `StdioServerTransport` (`mcp-server/src/index.ts`),
+   and the bundled `mcp-server/dist/index.js` contains no `hono` code: it is
+   byte-identical when built with either version. In the root package, the
+   override currently has no effect, because since `c6a5dc2` the root tree
+   contains no `@hono/node-server` (shadcn 4.24.1 no longer pulls in
+   `@modelcontextprotocol/sdk`). It is kept at the same version so that a
+   dependency which brings the package back cannot resolve to a vulnerable
+   release.
 
 No TypeScript major version, Rust crate, or version field was changed.
 
-After the change, all of these exit 0: `npm run typecheck`, `npm run test:mocks`
+After these changes, all of these exit 0: `npm run typecheck`, `npm run test:mocks`
 (114 files, 1,580 tests passed), `npm run mcp:test` (14 passed), `npm run docs:check`,
 `npm run build`, and `node --check extension/popup.js`.
 
@@ -77,6 +94,5 @@ app needs a GUI session. Before a release, open a project with
 | Finding | Severity | Why it remains | Review by |
 | --- | --- | --- | --- |
 | `katex` 0.11.0 - 0.18.1, [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7), reached directly and through `mermaid`, `rehype-katex`, `remark-math`, `micromark-extension-math`, and `@milkdown/plugin-math` | low (6 entries) | npm reports no fixed katex release. The fixes npm suggests are a mermaid major upgrade (13.0.0) and a `rehype-katex` downgrade (1.2.0); both are out of scope here. | 2027-03-31 |
-| `@hono/node-server` 1.19.10 - 2.1.5 (GHSA-rmxm-3fg6-px4f, GHSA-jpvv-r467-5p4w, GHSA-qv5m-9pm6-hqp3), through `@modelcontextprotocol/sdk` in `mcp-server/` | moderate (2 entries) | Pinned to 2.0.11 by the `overrides` entry added in `d509fdd`, so `npm audit fix` cannot move it. The MCP server uses only `StdioServerTransport` (`mcp-server/src/index.ts`), and the bundled `mcp-server/dist/index.js` contains no `hono` code. Raising the override needs a compatibility check against the MCP SDK. | 2027-03-31 |
 | Rust crates (`src-tauri/Cargo.lock`) | not measured | `cargo audit` is not installed in the environment used here. The Rust dependency group update is blocked by an API break (`error::Error::Http`, E0599) and was not attempted. | 2027-03-31 |
 | Open Dependabot pull requests | n/a | Not merged or closed by this change. Many target packages updated here. The grouped frontend update, which raises `typescript` to `^7.0.2`, fails with TS5102 (`baseUrl` removed, `tsconfig.app.json`) and needs a separate change. | 2027-03-31 |
