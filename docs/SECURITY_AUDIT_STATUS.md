@@ -8,11 +8,14 @@ below before relying on these numbers.
 ## Measurement
 
 - Commits: `0067878` (before) and `c6a5dc2`, the dependency commit (after).
-  The last column is the commit that raised the `@hono/node-server` override
-  (item 4 below; `git log -1 -- mcp-server/package.json`).
+  The last column is `56cdd24`, the commit that raised the
+  `@hono/node-server` override (item 4 below).
 - Environment: Windows 11, Node 26.1.0, npm 11.13.0, after a clean `npm ci` and
   `npm ci --prefix mcp-server`. CI uses Node 22 on ubuntu-22.04; CI has not yet
   run on these changes.
+- Re-run on 2026-12-21 at `880ef09` on macOS 27 (arm64), Node 26.15.1,
+  npm 11.21.3, after a clean `npm ci` in both package roots: the same result
+  as the last column (root: exit 0, 6 low; `mcp-server/`: exit 0, none).
 - Commands:
 
 ```bash
@@ -93,6 +96,6 @@ app needs a GUI session. Before a release, open a project with
 
 | Finding | Severity | Why it remains | Review by |
 | --- | --- | --- | --- |
-| `katex` 0.11.0 - 0.18.1, [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7), reached directly and through `mermaid`, `rehype-katex`, `remark-math`, `micromark-extension-math`, and `@milkdown/plugin-math` | low (6 entries) | npm reports no fixed katex release. The fixes npm suggests are a mermaid major upgrade (13.0.0) and a `rehype-katex` downgrade (1.2.0); both are out of scope here. | 2027-03-31 |
+| `katex` 0.11.0 - 0.18.1, [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7), reached directly and through `mermaid`, `rehype-katex`, `remark-math`, `micromark-extension-math`, and `@milkdown/plugin-math` | low (6 entries) | The advisory is fixed in katex 0.18.2, but the root `package.json` (`^0.16.45`), mermaid 11.17.2 (`^0.16.47`), `rehype-katex`, `micromark-extension-math`, and `@milkdown/plugin-math` (`^0.16.0`) all declare a `^0.16` range, which excludes 0.18, so `npm audit` reports "No fix available" for katex. The fixes npm suggests for the dependents are a mermaid major upgrade (13.0.0) and a `rehype-katex` downgrade (1.2.0); both, and an override that forces katex 0.18 onto packages declaring `^0.16`, are out of scope here. | 2027-03-31 |
 | Rust crates (`src-tauri/Cargo.lock`) | not measured | `cargo audit` is not installed in the environment used here. The Rust dependency group update is blocked by an API break (`error::Error::Http`, E0599) and was not attempted. | 2027-03-31 |
 | Open Dependabot pull requests | n/a | Not merged or closed by this change. Many target packages updated here. The grouped frontend update, which raises `typescript` to `^7.0.2`, fails with TS5102 (`baseUrl` removed, `tsconfig.app.json`) and needs a separate change. | 2027-03-31 |
