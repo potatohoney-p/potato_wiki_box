@@ -4,7 +4,7 @@ This package exposes a running potato box desktop app to Model Context Protocol 
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22 or newer (the `engines` field in `package.json`)
 - potato box desktop app running
 - Settings -> API + MCP -> Enable local HTTP API
 - Settings -> API + MCP -> Enable MCP access
@@ -70,3 +70,9 @@ Project filesystem paths are not valid `project_id` values. Use a UUID returned 
 - The projects response does not expose filesystem paths.
 
 See the repository [threat model](../docs/THREAT_MODEL.md) and [security policy](../SECURITY.md).
+
+## Origin and License
+
+This package is a modified version of the MCP server in [LLM Wiki](https://github.com/nashsu/llm_wiki) v0.4.24 by Yong Su. Upstream declares `"license": "MIT"` in its `mcp-server/package.json`. As part of potato box, this package is distributed under GPL-3.0-only; see [LICENSE](LICENSE) and the repository [NOTICE](../NOTICE). The changes from upstream are listed in [differences from upstream](../docs/DIFFERENCES_FROM_UPSTREAM.md).
+
+`dist/index.js` bundles its npm dependencies. `scripts/build.mjs` appends their license texts to the end of that file, and `npm test` fails if the notice is missing.
