@@ -34,12 +34,17 @@ potato box は文書を取り込み、構造化された Markdown ページ、�
 
 ## 開発開始
 
+まだリリースは公開されていません。リポジトリにタグはなく、[Releases ページ](https://github.com/potatohoney-p/potato_wiki_box/releases)も空のため、現時点ではソースからビルドする必要があります。
+
 Node.js 22 以降、Rust stable、`protoc`、OS ごとの [Tauri 2 前提条件](https://v2.tauri.app/start/prerequisites/)が必要です。
 
 ```bash
 npm ci
+npm ci --prefix mcp-server
 npm run tauri dev
 ```
+
+`npm ci --prefix mcp-server` は必須です。`npm run build` は同梱の MCP Server もコンパイルするため、その依存関係がないと失敗します。
 
 リリースビルド：
 

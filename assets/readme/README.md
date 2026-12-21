@@ -4,7 +4,7 @@ This directory contains repository presentation assets, not application runtime 
 
 ## Product screenshots
 
-The screenshots were captured from the native potato box desktop application during a Playwright-driven QA session against an English-only synthetic Atlas Research project. They contain no private user documents or credentials. English UI and content are used consistently across every localized README.
+The screenshots were captured from the native potato box desktop application against an English-only synthetic Atlas Research project. The capture tooling and the synthetic project are not included in this repository, so the images cannot be regenerated from it. They contain no private user documents or credentials. English UI and content are used consistently across every localized README.
 
 - `workspace-graph.png`: linked knowledge graph
 - `linked-page.png`: generated page with source and related-page context

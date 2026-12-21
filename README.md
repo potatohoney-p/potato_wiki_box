@@ -71,7 +71,7 @@ It is designed for durable research, not disposable chat. Conversations can use 
   </tr>
 </table>
 
-These Playwright-verified captures come from the native desktop app using an English-only synthetic Atlas Research project. See the [asset notes](assets/readme/README.md) for provenance and reuse guidance.
+These captures come from the native desktop app using an English-only synthetic Atlas Research project. The capture tooling is not part of this repository, so the images cannot be regenerated from it. See the [asset notes](assets/readme/README.md) for provenance and reuse guidance.
 
 ## How knowledge accumulates
 
@@ -108,16 +108,16 @@ Provider settings are saved in the app's local preferences and restored on the n
 
 ## Install
 
-Tagged releases publish these artifacts:
+No release has been published yet. The repository has no tags and its [Releases page](https://github.com/potatohoney-p/potato_wiki_box/releases) is empty, so the only way to run potato box today is to build it from source.
 
-| Platform | Artifacts |
+The tag-triggered workflow [`build.yml`](.github/workflows/build.yml) is configured to build the artifacts below when a `v*` tag is pushed. It has not run in this repository, so none of these files exist yet:
+
+| Platform | Configured artifacts |
 | --- | --- |
 | Windows x64 | NSIS `.exe` and MSI `.msi` |
 | macOS Apple Silicon | `.dmg` |
 | Linux x64 and ARM64 | AppImage and `.deb` |
-| Chromium/Firefox-compatible browsers | Browser clipper ZIP attached to the release |
-
-Download the artifact for your platform from [GitHub Releases](https://github.com/potatohoney-p/potato_wiki_box/releases). Verify the release notes and exercise backups before upgrading a project you cannot recreate.
+| Chromium/Firefox-compatible browsers | Browser clipper ZIP |
 
 ### Build from source
 
@@ -142,6 +142,8 @@ Build distributable bundles:
 npm run build
 npm run tauri build
 ```
+
+`npm ci --prefix mcp-server` is required: `npm run build` also compiles the bundled MCP server and fails without its dependencies. CI ([`ci.yml`](.github/workflows/ci.yml)) runs the npm install, test, and `npm run build` steps, and runs `cargo test` for the Rust backend on Linux, macOS, and Windows. CI does not run `npm run tauri dev` or `npm run tauri build`.
 
 Windows contributors can use the standard MSVC Build Tools setup or the documented LLVM/xwin path in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -199,7 +201,7 @@ The bundled MCP server forwards calls to this API, preserving the same project r
 
 ### Browser clipper
 
-Load `extension/` as an unpacked extension or use the ZIP attached to a tagged release. Configure the API token and a project UUID from **Settings -> API + MCP**. Capture uses bounded requests, collision-safe filenames, durable pending markers, and idempotency receipts so a timed-out retry does not create a duplicate clip.
+Load `extension/` as an unpacked extension. No packaged ZIP has been published yet. Configure the API token and a project UUID from **Settings -> API + MCP**. Capture uses bounded requests, collision-safe filenames, durable pending markers, and idempotency receipts so a timed-out retry does not create a duplicate clip.
 
 ## Data, privacy, and recovery
 
