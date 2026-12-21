@@ -84,6 +84,10 @@ LLM Wiki v0.4.24):
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
+The release workflow zips extension/ on its own, so the extension also
+carries extension/LICENSE (a copy of LICENSE) and extension/NOTICE (a
+short form of this provenance record), both added on 2026-12-21.
+
 Third-party packages and binary components remain under their respective
 licenses. Refer to package manifests, lockfiles, and bundled license files.
 mcp-server/dist/index.js bundles the npm dependencies of the MCP server
