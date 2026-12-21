@@ -74,7 +74,7 @@ separately because they are machine-generated.
 | --- | --- | --- | --- | --- | --- | --- |
 | `1c000df` | 2026-07-23 | Relaunch as potato box (squashed: features in the next table) | 190 | +11,760 / -4,295 | +947 / -1,179 | 19 |
 | `79ec220` | 2026-07-23 | CI: build the bundled MCP resource before Rust checks | 10 | +57 / -35 | +4 / -1 | 0 |
-| `d5f83ed` | 2026-07-23 | Move the upstream notice from LICENSE to NOTICE so LICENSE is the plain GPLv3 text | 2 | +2 / -8 | 0 | 0 |
+| `d5f83ed` | 2026-07-23 | Remove the potato box header and the upstream notice from LICENSE so LICENSE is the plain GPLv3 text; NOTICE keeps a reworded credit (verbatim line added to NOTICE on 2026-12-21) | 2 | +2 / -8 | 0 | 0 |
 | `d509fdd` | 2026-07-23 | Dependency advisory patches (`@hono/node-server` override, Cargo.lock) | 2 | +6 / -0 | +26 / -39 | 0 |
 | `2979a99` | 2026-07-23 | CodeQL findings: MinerU, embedding, extension link handling | 15 | +362 / -52 | 0 | 0 |
 | `0067878` | 2026-07-23 | README workspace screenshots (#10) | 6 | +15 / -13 | 0 | 5 |

@@ -28,4 +28,4 @@ Maintainers are selected based on sustained, constructive contributions and soun
 
 ## Project Independence
 
-The project name, roadmap, release process, and current product decisions are governed by potato box maintainers. Historical provenance remains preserved in `LICENSE` and `NOTICE` as required by the license.
+The project name, roadmap, release process, and current product decisions are governed by potato box maintainers. Historical provenance and the upstream copyright notice are preserved in `NOTICE` and `mcp-server/LICENSE`, and the changes from upstream are listed in [`docs/DIFFERENCES_FROM_UPSTREAM.md`](docs/DIFFERENCES_FROM_UPSTREAM.md). `LICENSE` contains the unmodified GPLv3 text.
