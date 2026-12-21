@@ -42,7 +42,7 @@ potato box is a modified version of [LLM Wiki](https://github.com/nashsu/llm_wik
 
 Most of the code is upstream work. In a line comparison against v0.4.24, 11.8% of the non-lockfile text lines at commit `0067878` are new or changed. For code lines, including tests, the share is 9.3%. The method, the per-commit record, and the list of changes are in [docs/DIFFERENCES_FROM_UPSTREAM.md](docs/DIFFERENCES_FROM_UPSTREAM.md). The main additions are a rebrand with migration of existing project state, an authenticated browser-clipper queue, project backup and restore, a Knowledge Health view, local API and durability hardening, and CI and governance documents.
 
-## What makes it different
+## Design principles
 
 | Local by default | Inspectable by design | Connected over time |
 | --- | --- | --- |
