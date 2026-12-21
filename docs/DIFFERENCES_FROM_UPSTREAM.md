@@ -22,11 +22,14 @@ Andrej Karpathy; see [NOTICE](../NOTICE).
 ## Share of new or changed work
 
 Measured with [`scripts/measure-upstream-overlap.py`](../scripts/measure-upstream-overlap.py)
-on 2026-12-21 (Python 3.14, Windows 11), comparing baseline `d0437e84`
-with commit `0067878`, the last commit of the July 2026 relaunch:
+on 2026-12-21, comparing baseline `d0437e84` with commit `0067878`, the
+last commit of the July 2026 relaunch. Every figure in this section is
+printed by this command. It was run with Python 3.12 on macOS 27 (arm64);
+an earlier run without `--cross-check`, with Python 3.14 on Windows 11,
+printed the same line-based figures.
 
 ```bash
-python scripts/measure-upstream-overlap.py d0437e84 0067878
+python scripts/measure-upstream-overlap.py d0437e84 0067878 --cross-check
 ```
 
 Method: for every text file at `0067878`, lines are stripped, the product
@@ -53,11 +56,30 @@ Limits of the method:
   `constant_time_eq` in `src-tauri/src/clip_server.rs` is a copy of the
   same function in upstream `src-tauri/src/api_server.rs` (v0.4.24) with
   one variable renamed, but it counts as new.
-- An independent audit on 2026-12-21 cross-checked the result with two
-  other methods whose scripts are not in this repository. Token-level
-  matching gave 11.7% new or changed overall and 8.6% for code. Matching
-  distinctive lines regardless of path gave 12.7% overall and 9.9% for
-  code. All three methods put new or changed code at about 9%.
+
+Cross-check: `--cross-check` adds two methods with different blind spots.
+Both use the same files (no lockfiles, no binary files) and the same code
+scope as above; the script docstring has the details.
+
+- Tokens per path: whitespace and line breaks are ignored, so re-wrapped
+  or re-indented code counts as unchanged. Moved code still counts as new.
+- Distinctive lines anywhere in the baseline: only lines of at least 12
+  characters (after stripping) that contain a letter are counted, and a
+  line counts as unchanged if an unused copy of it exists in any baseline
+  file. Moved code counts as unchanged.
+
+| Method | Scope | Units at `0067878` | Unchanged from v0.4.24 | New or changed |
+| --- | --- | --- | --- | --- |
+| Tokens per path | Non-lockfile text | 900,566 tokens | 795,603 (88.3%) | 104,963 (11.7%) |
+| Tokens per path | Code only | 851,474 tokens | 778,042 (91.4%) | 73,432 (8.6%) |
+| Distinctive lines, any baseline path | Non-lockfile text | 65,609 lines | 57,352 (87.4%) | 8,257 (12.6%) |
+| Distinctive lines, any baseline path | Code only | 62,176 lines | 56,055 (90.2%) | 6,121 (9.8%) |
+
+All three methods put new or changed code at 8.6% to 9.8%. An independent
+audit on 2026-12-21 ran the same two methods with its own scripts. It got
+the same token figures, and 12.7% and 9.9% for distinctive lines, because
+its version also let lines in the lockfiles at `0067878` use up baseline
+copies; the script here leaves lockfiles out on both sides.
 
 ## Changes after the baseline
 
@@ -80,9 +102,16 @@ separately because they are machine-generated.
 | `0067878` | 2026-07-23 | README workspace screenshots (#10) | 6 | +15 / -13 | 0 | 5 |
 | `c6a5dc2` | 2026-12-21 | Clear high/critical npm audit findings; move `shadcn` to devDependencies ([audit status](SECURITY_AUDIT_STATUS.md)) | 3 | +71 / -1 | +1,665 / -2,454 | 0 |
 | `6f59753` | 2026-12-21 | README install section: no release exists; remove unverified screenshot claim | 5 | +29 / -15 | 0 | 0 |
+| `56cdd24` | 2026-12-21 | Raise the `@hono/node-server` override from 2.0.11 to 2.1.13 in both `package.json` files ([audit status](SECURITY_AUDIT_STATUS.md)) | 3 | +25 / -9 | +4 / -4 | 0 |
 
-Commits after `6f59753` add this document, the measurement script, and
-attribution notices. Run the command above for the current list.
+The other commits after `6f59753` change no program logic. They add or
+edit this document, the measurement script, the READMEs, NOTICE,
+`GOVERNANCE.md`, the relaunch plan, the audit status document,
+`mcp-server/LICENSE`, and `extension/LICENSE-Readability`; add comment
+notices at the top of `extension/Readability.js` and
+`extension/Turndown.js`; and change the upstream copyright string in
+`src/lib/brand.ts` to match upstream exactly. Run the command above for the
+current list.
 
 ## What was added or changed
 
