@@ -16,6 +16,17 @@
  */
 
 /*
+ * Modification notice (Apache License 2.0, section 4(b)):
+ * This copy of Mozilla Readability (https://github.com/mozilla/readability)
+ * was included in LLM Wiki and was modified by potato box contributors in
+ * commit 2979a99 (2026-07-23). In Readability.prototype._fixRelativeUris,
+ * links are now kept only when their absolute URL uses http, https, mailto,
+ * or tel; links with any other scheme are unwrapped and their contents kept.
+ * The original unwrapped only links whose href starts with "javascript:".
+ * The file also gained a trailing newline. No other changes were made.
+ */
+
+/*
  * This code is heavily based on Arc90's readability.js (1.7.1) script
  * available at: http://code.google.com/p/arc90labs-readability
  */

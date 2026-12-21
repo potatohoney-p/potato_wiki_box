@@ -4,6 +4,12 @@ Modified in 2026 from LLM Wiki.
 
 LLM Wiki — Copyright (C) 2024-2026 Yong Su
 
+The upstream LLM Wiki MCP server (https://github.com/nashsu/llm_wiki,
+mcp-server/) declares "license": "MIT" in its package.json and ships no
+separate license file. This modified version is distributed under the GNU
+General Public License, version 3 only, as part of potato box. See NOTICE
+in the potato box repository root for the full provenance record.
+
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 

@@ -26,10 +26,17 @@ repository, package names, update endpoints, or undocumented maintainer knowledg
   API names, extension names, and internal symbols become potato box owned.
 - GPLv3 remains the license for the covered work.
 - The original copyright notice remains in LICENSE and NOTICE as required by GPLv3.
+  Clarification (2026-12-21): commit d5f83ed moved the notice
+  `LLM Wiki — Copyright (C) 2024-2026 Yong Su` from the top of LICENSE into
+  NOTICE so that LICENSE holds the unmodified GPLv3 text. The notice was not
+  removed; it is kept verbatim in NOTICE and in mcp-server/LICENSE.
 - Modified versions are identified as potato box and dated in NOTICE.
 - Runtime UI provides a convenient license and no-warranty notice in About.
 - No original project URL is used for updates, downloads, telemetry, or product
   promotion. A legal provenance URL may remain in NOTICE only.
+  Amendment (2026-12-21): the READMEs and docs/DIFFERENCES_FROM_UPSTREAM.md now
+  also name and link the upstream project to credit it. The upstream URL is
+  still not used for updates, downloads, or telemetry.
 
 ## Confirmed Premises
 

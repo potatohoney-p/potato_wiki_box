@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  Based on <a href="https://github.com/nashsu/llm_wiki">LLM Wiki</a> by Yong Su (GPL-3.0).
+</p>
+
+<p align="center">
   Markdown, 명시적 출처, 사람의 검토를 중심에 둔 로컬 우선 AI 워크스페이스
 </p>
 
@@ -31,6 +35,12 @@
 potato box는 문서와 웹 자료를 가져와 구조화된 Markdown 페이지로 바꾸고, 결과를 신뢰하는 데 필요한 링크, 출처, 검토 상태, 작업 이력을 함께 관리합니다. 프로젝트는 평범한 폴더이므로 Git, Obsidian, 스크립트, 기존 편집기에서 potato box 없이도 그대로 열 수 있습니다.
 
 목표는 일회성 채팅이 아니라 시간이 지나도 남는 연구 자산입니다. 대화는 프로젝트 문맥을 사용하고, 장기 지식은 사람이 읽고 비교하고 수정하고 옮길 수 있는 파일에 저장됩니다.
+
+## LLM Wiki와의 관계
+
+potato box는 Yong Su의 [LLM Wiki](https://github.com/nashsu/llm_wiki)(GPL-3.0)를 수정한 버전입니다. LLM Wiki v0.4.24(커밋 `d0437e8`, 2026-06-16)에서 시작했으며 원본 커밋 이력을 그대로 유지합니다. v0.4.24 이후의 upstream 변경은 반영되어 있지 않습니다.
+
+코드 대부분은 upstream의 작업입니다. v0.4.24와 줄 단위로 비교하면 커밋 `0067878` 기준 lockfile을 제외한 텍스트 줄의 11.8%가 새로 추가되었거나 변경되었고, 테스트를 포함한 코드 줄만 보면 9.3%입니다. 측정 방법, 커밋별 기록, 변경 목록은 [docs/DIFFERENCES_FROM_UPSTREAM.md](docs/DIFFERENCES_FROM_UPSTREAM.md)에 있습니다. 주요 추가 사항은 리브랜딩과 기존 프로젝트 상태 마이그레이션, 인증된 브라우저 클리퍼 큐, 프로젝트 백업/복원, Knowledge Health 화면, 로컬 API·내구성 보강, CI와 거버넌스 문서입니다.
 
 ## potato box가 다른 점
 
@@ -246,4 +256,6 @@ npm run test:real
 
 ## 라이선스와 고지
 
-potato box는 GNU General Public License v3.0으로 배포됩니다. 전체 조건은 [LICENSE](LICENSE), 필수 출처 표기와 제3자 고지는 [NOTICE](NOTICE)를 확인하세요.
+potato box는 GNU General Public License v3.0 only로 배포됩니다. LLM Wiki를 수정한 버전이며, 원본의 저작권 고지는 `LLM Wiki — Copyright (C) 2024-2026 Yong Su`입니다. 수정 부분의 저작권은 Copyright (C) 2026 potato box contributors입니다.
+
+전체 조건은 [LICENSE](LICENSE), 필수 출처 표기와 제3자 고지는 [NOTICE](NOTICE)를 확인하세요. NOTICE에는 upstream MCP 서버가 MIT 라이선스를 선언했다는 사실과 번들된 `extension/Readability.js`(Apache-2.0), `extension/Turndown.js`(MIT)의 라이선스도 기록되어 있습니다.

@@ -6,6 +6,8 @@
 
 <p align="center"><strong>資料を検査可能なナレッジベースへ変換する、ローカル優先の AI ワークスペース。</strong></p>
 
+<p align="center">Based on <a href="https://github.com/nashsu/llm_wiki">LLM Wiki</a> by Yong Su (GPL-3.0).</p>
+
 <p align="center">
   <a href="https://github.com/potatohoney-p/potato_wiki_box/actions/workflows/ci.yml"><img alt="CI ステータス" src="https://github.com/potatohoney-p/potato_wiki_box/actions/workflows/ci.yml/badge.svg?branch=main"></a>
 </p>
@@ -17,6 +19,10 @@
 </p>
 
 potato box は文書を取り込み、構造化された Markdown ページ、リンク、出典を維持します。検索、レビュー、Knowledge Health、バックアップと復元を備え、プロジェクトは Git、Obsidian、一般的な Markdown ツールでそのまま利用できます。
+
+## LLM Wiki との関係
+
+potato box は Yong Su による [LLM Wiki](https://github.com/nashsu/llm_wiki)（GPL-3.0）の改変版です。LLM Wiki v0.4.24（コミット `d0437e8`、2026-06-16）を起点とし、上流のコミット履歴をすべて保持しています。v0.4.24 以降の上流の変更は取り込まれていません。コードの大部分は上流の成果です。変更内容、計測方法、コミットごとの記録は [docs/DIFFERENCES_FROM_UPSTREAM.md](docs/DIFFERENCES_FROM_UPSTREAM.md) を参照してください。
 
 ![potato box ナレッジグラフ](assets/readme/workspace-graph.png)
 
@@ -68,4 +74,4 @@ npm run tauri build
 
 ## ライセンスと由来
 
-potato box は GNU GPL v3.0 で配布されます。全文は [LICENSE](LICENSE)、保持すべき由来と第三者表記は [NOTICE](NOTICE) を参照してください。
+potato box は GNU GPL v3.0 only で配布されます。LLM Wiki の改変版であり、元の著作権表示は `LLM Wiki — Copyright (C) 2024-2026 Yong Su` です。改変部分は Copyright (C) 2026 potato box contributors です。全文は [LICENSE](LICENSE)、保持すべき由来と第三者表記は [NOTICE](NOTICE) を参照してください。

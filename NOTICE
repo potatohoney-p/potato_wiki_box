@@ -11,9 +11,65 @@ The combined work is distributed under the GNU General Public License,
 version 3 only. The complete license text is in LICENSE. Project and
 upstream copyright notices are preserved in this NOTICE file.
 
+Upstream copyright notice, reproduced verbatim from the first line of the
+LICENSE file of LLM Wiki v0.4.24:
+
+    LLM Wiki — Copyright (C) 2024-2026 Yong Su
+
+potato box starts from LLM Wiki v0.4.24 (commit
+d0437e84bf9b634b66553e4321ac462e974e5e0e, 2026-06-16) and keeps the full
+upstream commit history. Modifications began on 2026-07-23 and are listed
+in docs/DIFFERENCES_FROM_UPSTREAM.md. Until commit d5f83ed (2026-07-23)
+the upstream notice above was also the first line of LICENSE. That commit
+moved it here so that LICENSE contains only the unmodified GPLv3 text; the
+notice itself is unchanged and is also kept in mcp-server/LICENSE.
+
+MCP server subpackage: upstream LLM Wiki declares "license": "MIT" in
+mcp-server/package.json, from commit 6293765 (v0.4.17, 2026-06-03)
+through v0.4.24 and at upstream HEAD e08cfce (checked 2026-12-21).
+Upstream ships no separate license file or copyright line for that
+subpackage, so the upstream notice above is the applicable copyright
+notice. The modified mcp-server/ in this repository is distributed under
+GPL-3.0-only (mcp-server/LICENSE) as part of the combined work.
+
 The general pattern of using an LLM to incrementally maintain a personal
 wiki was also described by Andrej Karpathy:
 https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
+
+Third-party files bundled in extension/ (both were already present in
+LLM Wiki v0.4.24):
+
+- extension/Readability.js: Mozilla Readability
+  (https://github.com/mozilla/readability), Copyright (c) 2010 Arc90 Inc,
+  Apache License 2.0. The license header is kept in the file. The file was
+  modified in commit 2979a99 (2026-07-23); the change is described in a
+  notice below that header.
+- extension/Turndown.js: Turndown (https://github.com/mixmark-io/turndown),
+  Copyright (c) 2017 Dom Christie, MIT License. The file was modified in
+  commit 2979a99 (2026-07-23) to escape backslashes in link destinations
+  and titles. The upstream MIT license text:
+
+    MIT License
+
+    Copyright (c) 2017 Dom Christie
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
 
 Third-party packages and binary components remain under their respective
 licenses. Refer to package manifests, lockfiles, and bundled license files.
