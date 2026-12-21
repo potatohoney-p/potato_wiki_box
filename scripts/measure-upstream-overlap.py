@@ -4,6 +4,7 @@
 Usage (from the repository root, standard library only):
 
     python scripts/measure-upstream-overlap.py [BASE] [HEAD] [--cross-check]
+        [--per-file PATH ...]
 
 BASE defaults to d0437e84 (LLM Wiki v0.4.24, the import point) and HEAD
 defaults to HEAD. Both revisions must exist in this repository; they do,
@@ -42,8 +43,14 @@ code/non-code split as the primary method.
     Moved code counts as unchanged. Short or generic lines are not counted
     at all.
 
+--per-file PATH ... also prints, for each PATH at HEAD, the primary
+method's result for that one file: "+N / M lines (status)", where M is the
+number of lines at HEAD and N the number of new or changed lines. For a
+new file N equals M.
+
 docs/DIFFERENCES_FROM_UPSTREAM.md quotes the output of
-`python scripts/measure-upstream-overlap.py d0437e84 0067878 --cross-check`.
+`python scripts/measure-upstream-overlap.py d0437e84 0067878 --cross-check`
+and, for its per-file figures, of the same command with --per-file.
 """
 
 import argparse
@@ -148,31 +155,34 @@ def report(label, unit, total, unchanged):
           f"{changed} new or changed ({pct(changed, total)})")
 
 
+def match_lines(path, sha, base_tree, blobs):
+    """Primary method for one text file at HEAD: (lines at HEAD, unchanged lines, status)."""
+    head_lines = norm_lines(blobs[sha])
+    if path not in base_tree:
+        return len(head_lines), 0, "new"
+    if base_tree[path] == sha:
+        return len(head_lines), len(head_lines), "identical"
+    base_lines = norm_lines(blobs[base_tree[path]])
+    matcher = difflib.SequenceMatcher(None, base_lines, head_lines, autojunk=False)
+    matched = sum(block.size for block in matcher.get_matching_blocks())
+    return len(head_lines), matched, "brand-only" if base_lines == head_lines else "modified"
+
+
 def primary(base_tree, head_tree, blobs):
     status = collections.Counter()
     by_area = collections.defaultdict(lambda: [0, 0])  # area -> [lines at HEAD, new or changed]
     for path, sha in sorted(head_tree.items()):
-        data = blobs[sha]
-        if is_binary(data):
+        if is_binary(blobs[sha]):
             status["binary"] += 1
             continue
-        head_lines = norm_lines(data)
-        if path not in base_tree:
-            matched, kind = 0, "new"
-        elif base_tree[path] == sha:
-            matched, kind = len(head_lines), "identical"
-        else:
-            base_lines = norm_lines(blobs[base_tree[path]])
-            matcher = difflib.SequenceMatcher(None, base_lines, head_lines, autojunk=False)
-            matched = sum(block.size for block in matcher.get_matching_blocks())
-            kind = "brand-only" if base_lines == head_lines else "modified"
+        total, matched, kind = match_lines(path, sha, base_tree, blobs)
         status[kind] += 1
         totals = by_area[area(path)]
-        totals[0] += len(head_lines)
-        totals[1] += len(head_lines) - matched
+        totals[0] += total
+        totals[1] += total - matched
         if path in VERBATIM_LICENSE_COPIES:
-            by_area["(verbatim license copies)"][0] += len(head_lines)
-            by_area["(verbatim license copies)"][1] += len(head_lines) - matched
+            by_area["(verbatim license copies)"][0] += total
+            by_area["(verbatim license copies)"][1] += total - matched
 
     def summarize(label, areas, minus=None):
         total = sum(by_area[a][0] for a in areas)
@@ -191,6 +201,19 @@ def primary(base_tree, head_tree, blobs):
     print("by area: lines at HEAD / new or changed")
     for name in sorted(by_area):
         print(f"  {name}: {by_area[name][0]} / {by_area[name][1]}")
+
+
+def per_file(paths, base_tree, head_tree, blobs):
+    print("per file (primary method): +new or changed / lines at HEAD")
+    for path in paths:
+        sha = head_tree.get(path)
+        if sha is None:
+            print(f"  {path}: not present at HEAD")
+        elif is_binary(blobs[sha]):
+            print(f"  {path}: binary, not counted")
+        else:
+            total, matched, kind = match_lines(path, sha, base_tree, blobs)
+            print(f"  {path}: +{total - matched} / {total} lines ({kind})")
 
 
 def counted_head_files(head_tree, blobs):
@@ -250,6 +273,8 @@ def main():
     parser.add_argument("head", nargs="?", default="HEAD", help="revision to measure (default: HEAD)")
     parser.add_argument("--cross-check", action="store_true",
                         help="also run the token and distinctive-line methods described in the docstring")
+    parser.add_argument("--per-file", nargs="+", metavar="PATH", default=[],
+                        help="also print the primary method's result for each of these paths at HEAD")
     args = parser.parse_args()
 
     base_sha = git("rev-parse", f"{args.base}^{{commit}}").decode().strip()
@@ -263,6 +288,8 @@ def main():
     if args.cross_check:
         token_cross_check(base_tree, head_tree, blobs)
         distinctive_line_cross_check(base_tree, head_tree, blobs)
+    if args.per_file:
+        per_file(args.per_file, base_tree, head_tree, blobs)
 
 
 if __name__ == "__main__":
