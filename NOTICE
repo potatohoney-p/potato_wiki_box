@@ -86,3 +86,7 @@ LLM Wiki v0.4.24):
 
 Third-party packages and binary components remain under their respective
 licenses. Refer to package manifests, lockfiles, and bundled license files.
+mcp-server/dist/index.js bundles the npm dependencies of the MCP server
+and is shipped without node_modules (as a Tauri resource, and in the
+"files" list of mcp-server/package.json), so mcp-server/scripts/build.mjs
+appends the license files of those dependencies to the end of that file.
