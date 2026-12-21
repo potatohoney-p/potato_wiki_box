@@ -20,9 +20,12 @@ potato box starts from LLM Wiki v0.4.24 (commit
 d0437e84bf9b634b66553e4321ac462e974e5e0e, 2026-06-16) and keeps the full
 upstream commit history. Modifications began on 2026-07-23 and are listed
 in docs/DIFFERENCES_FROM_UPSTREAM.md. Until commit d5f83ed (2026-07-23)
-the upstream notice above was also the first line of LICENSE. That commit
-moved it here so that LICENSE contains only the unmodified GPLv3 text; the
-notice itself is unchanged and is also kept in mcp-server/LICENSE.
+the upstream notice above also appeared near the top of LICENSE, below a
+potato box header. That commit removed both from LICENSE so that LICENSE
+is the unmodified GPLv3 text. From then on, this NOTICE credited Yong Su
+only in the reworded form at the top of this file; the verbatim line above
+was added on 2026-12-21. mcp-server/LICENSE has contained the verbatim
+line since it was created in commit 1c000df (2026-07-23).
 
 MCP server subpackage: upstream LLM Wiki declares "license": "MIT" in
 mcp-server/package.json, from commit 6293765 (v0.4.17, 2026-06-03)
@@ -43,11 +46,20 @@ LLM Wiki v0.4.24):
   (https://github.com/mozilla/readability), Copyright (c) 2010 Arc90 Inc,
   Apache License 2.0. The license header is kept in the file. The file was
   modified in commit 2979a99 (2026-07-23); the change is described in a
-  notice below that header.
+  notice below that header. The full Apache License 2.0 text is in
+  extension/LICENSE-Readability, copied verbatim from LICENSE.md in
+  mozilla/readability (blob d645695, at commit ab4027a, checked
+  2026-12-21), so that it ships inside the extension package. The NOTICE
+  file that mozilla/readability added on 2026-07-09, after this copy was
+  taken, also lists "Copyright (c) 2010-2026 Mozilla and Contributors".
 - extension/Turndown.js: Turndown (https://github.com/mixmark-io/turndown),
   Copyright (c) 2017 Dom Christie, MIT License. The file was modified in
   commit 2979a99 (2026-07-23) to escape backslashes in link destinations
-  and titles. The upstream MIT license text:
+  and titles. Turndown.js also contains the collapseWhitespace function,
+  which Turndown adapted from collapse-whitespace
+  (https://github.com/lucthev/collapse-whitespace), Copyright (c) 2014 Luc
+  Thevenard, MIT License; that license text is kept in the file. The
+  upstream Turndown MIT license text:
 
     MIT License
 
