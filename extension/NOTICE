@@ -1,0 +1,31 @@
+potato box browser extension
+Copyright (C) 2026 potato box contributors
+
+This extension is part of potato box, a modified work based on LLM Wiki,
+Copyright (C) 2024-2026 Yong Su (https://github.com/nashsu/llm_wiki).
+Upstream copyright notice, reproduced verbatim from the first line of the
+LICENSE file of LLM Wiki v0.4.24:
+
+    LLM Wiki — Copyright (C) 2024-2026 Yong Su
+
+manifest.json, popup.html, popup.js, Readability.js, Turndown.js and the
+three icons come from LLM Wiki v0.4.24. All of them except the icons were
+modified by potato box contributors. Except for the two third-party files
+below, the extension is distributed under the GNU General Public License,
+version 3 only. The complete license text is in LICENSE. Source code and
+the full provenance record (NOTICE and docs/DIFFERENCES_FROM_UPSTREAM.md)
+are at https://github.com/potatohoney-p/potato_wiki_box.
+
+Third-party files:
+
+- Readability.js: Mozilla Readability
+  (https://github.com/mozilla/readability), Copyright (c) 2010 Arc90 Inc,
+  Apache License 2.0. The license header and a modification notice are at
+  the top of the file. The full Apache License 2.0 text is in
+  LICENSE-Readability.
+- Turndown.js: Turndown (https://github.com/mixmark-io/turndown),
+  Copyright (c) 2017 Dom Christie, MIT License. The MIT license text and a
+  modification notice are at the top of the file. The file also contains
+  the collapseWhitespace function adapted from collapse-whitespace
+  (https://github.com/lucthev/collapse-whitespace), Copyright (c) 2014 Luc
+  Thevenard, MIT License; that license text is kept in the file.
