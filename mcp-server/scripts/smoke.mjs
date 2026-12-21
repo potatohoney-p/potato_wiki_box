@@ -1,7 +1,12 @@
 import { spawn } from "node:child_process"
-import { copyFile, mkdtemp, rm } from "node:fs/promises"
+import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+
+const bundle = await readFile(new URL("../dist/index.js", import.meta.url), "utf8")
+if (!bundle.includes("---- @modelcontextprotocol/sdk ")) {
+  throw new Error("dist/index.js is missing the third-party license notice appended by scripts/build.mjs")
+}
 
 const isolated = await mkdtemp(join(tmpdir(), "potato-box-mcp-smoke-"))
 const entry = join(isolated, "index.js")
