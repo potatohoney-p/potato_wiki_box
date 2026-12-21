@@ -50,8 +50,9 @@ LLM Wiki v0.4.24):
   extension/LICENSE-Readability, copied verbatim from LICENSE.md in
   mozilla/readability (blob d645695, at commit ab4027a, checked
   2026-12-21), so that it ships inside the extension package. The NOTICE
-  file that mozilla/readability added on 2026-07-09, after this copy was
-  taken, also lists "Copyright (c) 2010-2026 Mozilla and Contributors".
+  file that mozilla/readability added on 2026-07-09, after LLM Wiki took
+  its copy of Readability.js (2026-04-08), also lists
+  "Copyright (c) 2010-2026 Mozilla and Contributors".
 - extension/Turndown.js: Turndown (https://github.com/mixmark-io/turndown),
   Copyright (c) 2017 Dom Christie, MIT License. The file was modified in
   commit 2979a99 (2026-07-23) to escape backslashes in link destinations

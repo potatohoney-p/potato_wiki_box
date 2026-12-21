@@ -109,7 +109,7 @@ into `main`; find them with `git log --grep`.
 | `docs(readme): build the MCP resource before running tauri dev` | 2026-12-21 | README install section: run `npm run mcp:build` before `npm run tauri dev`, because Tauri bundles the generated `mcp-server/dist/index.js` | 4 | +18 / -2 | 0 | 0 |
 
 The other 2026-12-21 commits change no program logic. They add or edit
-this document, the measurement script, the READMEs, NOTICE,
+this document, the measurement script, the READMEs, `CHANGELOG.md`, NOTICE,
 `GOVERNANCE.md`, the relaunch plan, the audit status document,
 `mcp-server/LICENSE`, and `extension/LICENSE-Readability`; add comment
 notices at the top of `extension/Readability.js` and
