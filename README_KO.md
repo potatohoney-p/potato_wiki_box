@@ -42,7 +42,7 @@ potato box는 Yong Su의 [LLM Wiki](https://github.com/nashsu/llm_wiki)(GPL-3.0)
 
 코드 대부분은 upstream의 작업입니다. v0.4.24와 줄 단위로 비교하면 커밋 `0067878` 기준 lockfile을 제외한 텍스트 줄의 11.8%가 새로 추가되었거나 변경되었고, 테스트를 포함한 코드 줄만 보면 9.3%입니다. 측정 방법, 커밋별 기록, 변경 목록은 [docs/DIFFERENCES_FROM_UPSTREAM.md](docs/DIFFERENCES_FROM_UPSTREAM.md)에 있습니다. 주요 추가 사항은 리브랜딩과 기존 프로젝트 상태 마이그레이션, 인증된 브라우저 클리퍼 큐, 프로젝트 백업/복원, Knowledge Health 화면, 로컬 API·내구성 보강, CI와 거버넌스 문서입니다.
 
-## potato box가 다른 점
+## 설계 원칙
 
 | 기본은 로컬 | 결과는 투명하게 | 지식은 계속 연결되게 |
 | --- | --- | --- |
