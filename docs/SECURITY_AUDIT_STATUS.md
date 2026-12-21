@@ -7,15 +7,19 @@ below before relying on these numbers.
 
 ## Measurement
 
-- Commits: `0067878` (before) and `c6a5dc2`, the dependency commit (after).
-  The last column is `56cdd24`, the commit that raised the
-  `@hono/node-server` override (item 4 below).
+- Revisions: `0067878` (before), then after the commit
+  `fix(deps): clear high/critical npm audit findings`, then after the
+  commit `fix(deps): raise @hono/node-server override to 2.1.13`
+  (item 4 below). The 2026-12-21 commits are named by subject because
+  their commit IDs depend on how they are merged into `main`; find them
+  with `git log --grep`.
 - Environment: Windows 11, Node 26.1.0, npm 11.13.0, after a clean `npm ci` and
   `npm ci --prefix mcp-server`. CI uses Node 22 on ubuntu-22.04; CI has not yet
   run on these changes.
-- Re-run on 2026-12-21 at `880ef09` on macOS 27 (arm64), Node 26.15.1,
-  npm 11.21.3, after a clean `npm ci` in both package roots: the same result
-  as the last column (root: exit 0, 6 low; `mcp-server/`: exit 0, none).
+- Re-run on 2026-12-21 on macOS 27 (arm64), Node 26.15.1, npm 11.21.3,
+  with all changes described here applied, after a clean `npm ci` in both
+  package roots: the same result as the last column (root: exit 0, 6 low;
+  `mcp-server/`: exit 0, none).
 - Commands:
 
 ```bash
@@ -23,7 +27,7 @@ npm audit --audit-level=high
 npm --prefix mcp-server audit --audit-level=high
 ```
 
-| Package root | `0067878` (exit code, findings) | `c6a5dc2` | Override raised |
+| Package root | `0067878` (exit code, findings) | After the dependency fix | After the override was raised |
 | --- | --- | --- | --- |
 | `/` | 1: 40 (3 critical, 17 high, 13 moderate, 7 low) | 0: 6 low | 0: 6 low |
 | `mcp-server/` | 1: 10 (2 critical, 5 high, 3 moderate) | 0: 2 moderate | 0: none |
@@ -37,8 +41,12 @@ npm --prefix mcp-server audit --audit-level=high
    built `dist/assets/*.js` files contain neither `shadcn` nor `ts-morph`.
    Tauri ships `dist/` and the bundled MCP server, not `node_modules`. All
    workflows install with `npm ci`, which includes dev dependencies, so the
-   build is unaffected. This move alone reduced
-   `npm audit --omit=dev --audit-level=high` from 38 findings to 18.
+   build is unaffected. On `0067878`, this move alone reduced
+   `npm audit --omit=dev` from 38 to 18 vulnerabilities (all severities;
+   `--audit-level` changes only the exit code). To reproduce: check out
+   `0067878`, move the `shadcn` entry (range unchanged) to
+   `devDependencies`, run `npm install --package-lock-only --ignore-scripts`,
+   then `npm audit --package-lock-only --omit=dev`.
 2. `npm audit fix` (without `--force`) in the root and in `mcp-server/`. It
    updated packages only within the semver ranges in `package.json`. Notable
    results: dompurify 3.4.12 to 3.5.2 (shipped in the webview through mermaid),
@@ -71,9 +79,9 @@ npm --prefix mcp-server audit --audit-level=high
    The MCP server uses only `StdioServerTransport` (`mcp-server/src/index.ts`),
    and the bundled `mcp-server/dist/index.js` contains no `hono` code: it is
    byte-identical when built with either version. In the root package, the
-   override currently has no effect, because since `c6a5dc2` the root tree
-   contains no `@hono/node-server` (shadcn 4.24.1 no longer pulls in
-   `@modelcontextprotocol/sdk`). It is kept at the same version so that a
+   override currently has no effect, because after the dependency fix
+   (item 2) the root tree contains no `@hono/node-server` (shadcn 4.24.1
+   no longer pulls in `@modelcontextprotocol/sdk`). It is kept at the same version so that a
    dependency which brings the package back cannot resolve to a vulnerable
    release.
 
