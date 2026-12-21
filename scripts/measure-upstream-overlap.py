@@ -3,13 +3,13 @@
 
 Usage (from the repository root, standard library only):
 
-    python scripts/measure-upstream-overlap.py [BASE] [HEAD]
+    python scripts/measure-upstream-overlap.py [BASE] [HEAD] [--cross-check]
 
 BASE defaults to d0437e84 (LLM Wiki v0.4.24, the import point) and HEAD
 defaults to HEAD. Both revisions must exist in this repository; they do,
 because the upstream history was kept.
 
-Method, per path present at HEAD:
+Primary method (always run), per path present at HEAD:
   - Read both blobs from git (not the working tree, so line-ending
     conversion does not matter).
   - Strip each line and replace the product name
@@ -23,23 +23,46 @@ Method, per path present at HEAD:
 Limits: matching is per path and line based. Moved or re-wrapped code
 counts as new, so the "new or changed" share is an upper bound for
 authored work. Pure formatting or renaming churn also counts as changed.
+
+--cross-check adds two methods with different blind spots. Both use the
+same file selection (no lockfiles, no binary files) and the same
+code/non-code split as the primary method.
+  - Token match per path: the whole file, with the product name replaced,
+    is split into tokens (runs of word characters, or single other
+    non-space characters); whitespace and line breaks are ignored. Tokens
+    are matched with difflib.SequenceMatcher (autojunk off) against the
+    file at the same path in BASE; new paths match 0 tokens. Re-wrapped or
+    re-indented code counts as unchanged.
+  - Distinctive lines, any path: BASE lines are normalized as in the
+    primary method and kept as a multiset over all BASE text files
+    (lockfiles excluded). Each "distinctive" HEAD line (at least 12
+    characters after stripping, with at least one ASCII letter) counts as
+    unchanged if an unused copy of it exists anywhere in BASE; each match
+    uses up one copy, and HEAD files are visited in sorted path order.
+    Moved code counts as unchanged. Short or generic lines are not counted
+    at all.
+
+docs/DIFFERENCES_FROM_UPSTREAM.md quotes the output of
+`python scripts/measure-upstream-overlap.py d0437e84 0067878 --cross-check`.
 """
 
+import argparse
 import collections
 import difflib
 import re
 import subprocess
-import sys
 
 BASE_DEFAULT = "d0437e84bf9b634b66553e4321ac462e974e5e0e"
 LOCKFILES = {"package-lock.json", "Cargo.lock", "pnpm-lock.yaml", "yarn.lock"}
 BRAND = re.compile(r"(llm[\s_\-]?wiki|potato[\s_\-]?box)", re.I)
+TOKEN = re.compile(r"\w+|[^\w\s]")
 CODE_AREAS = {"ts-src", "ts-tests", "rust", "i18n", "extension", "mcp-server", "scripts"}
 VERBATIM_LICENSE_COPIES = {"mcp-server/LICENSE"}
+DISTINCTIVE_MIN_LENGTH = 12
 
 
-def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, check=True).stdout
+def git(*args, stdin=None):
+    return subprocess.run(["git", *args], input=stdin, capture_output=True, check=True).stdout
 
 
 def tree(rev):
@@ -54,21 +77,43 @@ def tree(rev):
     return blobs
 
 
-def blob(sha):
-    return git("cat-file", "blob", sha)
+def read_blobs(shas):
+    """Read many blobs with one `git cat-file --batch` call."""
+    shas = list(dict.fromkeys(shas))
+    if not shas:
+        return {}
+    data = git("cat-file", "--batch", stdin=("\n".join(shas) + "\n").encode())
+    blobs, pos = {}, 0
+    for sha in shas:
+        header_end = data.index(b"\n", pos)
+        size = int(data[pos:header_end].split()[2])
+        blobs[sha] = data[header_end + 1:header_end + 1 + size]
+        pos = header_end + 1 + size + 1
+    return blobs
 
 
 def is_binary(data):
     return b"\0" in data[:8000]
 
 
+def is_lockfile(path):
+    return path.split("/")[-1] in LOCKFILES
+
+
 def norm_lines(data):
     return [BRAND.sub("BRAND", line.strip()) for line in data.decode("utf-8", "replace").splitlines()]
 
 
+def tokens(data):
+    return TOKEN.findall(BRAND.sub("BRAND", data.decode("utf-8", "replace")))
+
+
+def is_distinctive(line):
+    return len(line) >= DISTINCTIVE_MIN_LENGTH and re.search(r"[A-Za-z]", line) is not None
+
+
 def area(path):
-    name = path.split("/")[-1]
-    if name in LOCKFILES:
+    if is_lockfile(path):
         return "lockfile"
     if re.search(r"\.(test|spec)\.(ts|tsx)$", path) or path.startswith("tests/"):
         return "ts-tests"
@@ -97,17 +142,17 @@ def pct(part, whole):
     return f"{100.0 * part / whole:.1f}%" if whole else "n/a"
 
 
-def main():
-    base = sys.argv[1] if len(sys.argv) > 1 else BASE_DEFAULT
-    head = sys.argv[2] if len(sys.argv) > 2 else "HEAD"
-    base_sha = git("rev-parse", f"{base}^{{commit}}").decode().strip()
-    head_sha = git("rev-parse", f"{head}^{{commit}}").decode().strip()
-    base_tree, head_tree = tree(base_sha), tree(head_sha)
+def report(label, unit, total, unchanged):
+    changed = total - unchanged
+    print(f"{label}: {total} {unit}, {unchanged} unchanged ({pct(unchanged, total)}), "
+          f"{changed} new or changed ({pct(changed, total)})")
 
+
+def primary(base_tree, head_tree, blobs):
     status = collections.Counter()
     by_area = collections.defaultdict(lambda: [0, 0])  # area -> [lines at HEAD, new or changed]
     for path, sha in sorted(head_tree.items()):
-        data = blob(sha)
+        data = blobs[sha]
         if is_binary(data):
             status["binary"] += 1
             continue
@@ -117,7 +162,7 @@ def main():
         elif base_tree[path] == sha:
             matched, kind = len(head_lines), "identical"
         else:
-            base_lines = norm_lines(blob(base_tree[path]))
+            base_lines = norm_lines(blobs[base_tree[path]])
             matcher = difflib.SequenceMatcher(None, base_lines, head_lines, autojunk=False)
             matched = sum(block.size for block in matcher.get_matching_blocks())
             kind = "brand-only" if base_lines == head_lines else "modified"
@@ -139,8 +184,6 @@ def main():
               f"{changed} new or changed ({pct(changed, total)})")
 
     non_lock = [a for a in by_area if a not in ("lockfile", "(verbatim license copies)")]
-    print(f"base {base_sha}")
-    print(f"head {head_sha}")
     print("text files at HEAD by status:", dict(sorted(status.items())))
     summarize("non-lockfile text", non_lock)
     summarize("non-lockfile text without verbatim license copies", non_lock, minus="(verbatim license copies)")
@@ -148,6 +191,78 @@ def main():
     print("by area: lines at HEAD / new or changed")
     for name in sorted(by_area):
         print(f"  {name}: {by_area[name][0]} / {by_area[name][1]}")
+
+
+def counted_head_files(head_tree, blobs):
+    """(path, sha, is_code) for the files every cross-check method counts."""
+    for path, sha in sorted(head_tree.items()):
+        if is_lockfile(path) or is_binary(blobs[sha]):
+            continue
+        yield path, sha, area(path) in CODE_AREAS
+
+
+def token_cross_check(base_tree, head_tree, blobs):
+    total = collections.Counter()
+    unchanged = collections.Counter()
+    for path, sha, is_code in counted_head_files(head_tree, blobs):
+        head_tokens = tokens(blobs[sha])
+        matched = 0
+        base_sha = base_tree.get(path)
+        if base_sha == sha:
+            matched = len(head_tokens)
+        elif base_sha is not None and not is_binary(blobs[base_sha]):
+            matcher = difflib.SequenceMatcher(None, tokens(blobs[base_sha]), head_tokens, autojunk=False)
+            matched = sum(block.size for block in matcher.get_matching_blocks())
+        for scope in ("all", "code") if is_code else ("all",):
+            total[scope] += len(head_tokens)
+            unchanged[scope] += matched
+    report("cross-check, tokens per path, non-lockfile text", "tokens", total["all"], unchanged["all"])
+    report("cross-check, tokens per path, code only", "tokens", total["code"], unchanged["code"])
+
+
+def distinctive_line_cross_check(base_tree, head_tree, blobs):
+    available = collections.Counter()
+    for path, sha in base_tree.items():
+        if is_lockfile(path) or is_binary(blobs[sha]):
+            continue
+        available.update(norm_lines(blobs[sha]))
+    total = collections.Counter()
+    unchanged = collections.Counter()
+    for path, sha, is_code in counted_head_files(head_tree, blobs):
+        for line in norm_lines(blobs[sha]):
+            if not is_distinctive(line):
+                continue
+            found = available[line] > 0
+            if found:
+                available[line] -= 1
+            for scope in ("all", "code") if is_code else ("all",):
+                total[scope] += 1
+                unchanged[scope] += found
+    report("cross-check, distinctive lines in any BASE path, non-lockfile text", "lines",
+           total["all"], unchanged["all"])
+    report("cross-check, distinctive lines in any BASE path, code only", "lines",
+           total["code"], unchanged["code"])
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Measure how much of HEAD is unchanged from BASE.")
+    parser.add_argument("base", nargs="?", default=BASE_DEFAULT, help="baseline revision (default: LLM Wiki v0.4.24)")
+    parser.add_argument("head", nargs="?", default="HEAD", help="revision to measure (default: HEAD)")
+    parser.add_argument("--cross-check", action="store_true",
+                        help="also run the token and distinctive-line methods described in the docstring")
+    args = parser.parse_args()
+
+    base_sha = git("rev-parse", f"{args.base}^{{commit}}").decode().strip()
+    head_sha = git("rev-parse", f"{args.head}^{{commit}}").decode().strip()
+    base_tree, head_tree = tree(base_sha), tree(head_sha)
+    blobs = read_blobs(list(head_tree.values()) + list(base_tree.values()))
+
+    print(f"base {base_sha}")
+    print(f"head {head_sha}")
+    primary(base_tree, head_tree, blobs)
+    if args.cross_check:
+        token_cross_check(base_tree, head_tree, blobs)
+        distinctive_line_cross_check(base_tree, head_tree, blobs)
 
 
 if __name__ == "__main__":
