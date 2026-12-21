@@ -141,6 +141,7 @@ potato box는 Yong Su의 [LLM Wiki](https://github.com/nashsu/llm_wiki)(GPL-3.0)
 ```bash
 npm ci
 npm ci --prefix mcp-server
+npm run mcp:build
 npm run tauri dev
 ```
 
@@ -153,7 +154,11 @@ npm run build
 npm run tauri build
 ```
 
-`npm ci --prefix mcp-server`는 필수입니다. `npm run build`는 번들 MCP 서버도 함께 컴파일하므로 그 의존성이 없으면 실패합니다. CI([`ci.yml`](.github/workflows/ci.yml))는 npm 설치, 테스트, `npm run build`를 실행하고, Linux, macOS, Windows에서 Rust 백엔드의 `cargo test`를 실행합니다. `npm run tauri dev`와 `npm run tauri build`는 CI에서 실행하지 않습니다.
+`npm ci --prefix mcp-server`는 필수입니다. `npm run build`는 번들 MCP 서버도 함께 컴파일하므로 그 의존성이 없으면 실패합니다.
+
+처음 `npm run tauri dev`나 `cargo test`를 실행하기 전에, 그리고 `mcp-server/src/`를 수정한 뒤에는 `npm run mcp:build`를 실행해야 합니다. `src-tauri/tauri.conf.json`은 `mcp-server/dist/index.js`를 리소스로 번들하며, Tauri 빌드 스크립트는 리소스 파일이 없으면 중단됩니다. 이 파일은 빌드로 생성되며 Git에서 추적하지 않습니다. `npm run tauri dev`는 Rust를 컴파일하기 전에 Vite(`npm run dev`)만 실행하므로 이 파일을 만들지 않고, `npm run build`, `npm test`, `npm run tauri build`는 만듭니다.
+
+CI([`ci.yml`](.github/workflows/ci.yml))는 npm 설치, 테스트, `npm run build`를 실행하고, Linux, macOS, Windows에서 Rust 백엔드의 `cargo test`를 실행합니다. `npm run tauri dev`와 `npm run tauri build`는 CI에서 실행하지 않습니다.
 
 Windows 기여자는 표준 MSVC Build Tools 또는 [CONTRIBUTING.md](CONTRIBUTING.md)의 LLVM/xwin 구성을 사용할 수 있습니다.
 

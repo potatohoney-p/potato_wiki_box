@@ -141,6 +141,7 @@ Requirements:
 ```bash
 npm ci
 npm ci --prefix mcp-server
+npm run mcp:build
 npm run tauri dev
 ```
 
@@ -153,7 +154,11 @@ npm run build
 npm run tauri build
 ```
 
-`npm ci --prefix mcp-server` is required: `npm run build` also compiles the bundled MCP server and fails without its dependencies. CI ([`ci.yml`](.github/workflows/ci.yml)) runs the npm install, test, and `npm run build` steps, and runs `cargo test` for the Rust backend on Linux, macOS, and Windows. CI does not run `npm run tauri dev` or `npm run tauri build`.
+`npm ci --prefix mcp-server` is required: `npm run build` also compiles the bundled MCP server and fails without its dependencies.
+
+`npm run mcp:build` must run before the first `npm run tauri dev` or `cargo test`, and again after changes under `mcp-server/src/`. `src-tauri/tauri.conf.json` bundles `mcp-server/dist/index.js` as a resource, and the Tauri build script stops if a resource file is missing. That file is generated and not tracked in Git. `npm run tauri dev` starts only Vite (`npm run dev`) before it compiles Rust, so it does not create the file; `npm run build`, `npm test`, and `npm run tauri build` do.
+
+CI ([`ci.yml`](.github/workflows/ci.yml)) runs the npm install, test, and `npm run build` steps, and runs `cargo test` for the Rust backend on Linux, macOS, and Windows. CI does not run `npm run tauri dev` or `npm run tauri build`.
 
 Windows contributors can use the standard MSVC Build Tools setup or the documented LLVM/xwin path in [CONTRIBUTING.md](CONTRIBUTING.md).
 
