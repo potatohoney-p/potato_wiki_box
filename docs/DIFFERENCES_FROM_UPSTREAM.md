@@ -121,7 +121,12 @@ current list.
 
 Line counts are at `0067878`. "N lines" is the size of a new file. "+N / M"
 means N new or changed lines in a file that is now M lines long, using the
-method above.
+primary (line-based) method above. The script prints these figures with
+`--per-file` and the full paths, for example:
+
+```bash
+python scripts/measure-upstream-overlap.py d0437e84 0067878 --per-file src-tauri/src/clip_server.rs src-tauri/src/api_server.rs
+```
 
 | Area | Change | Main files |
 | --- | --- | --- |
