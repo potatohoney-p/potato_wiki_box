@@ -47,10 +47,13 @@ Node.js 22 以降、Rust stable、`protoc`、OS ごとの [Tauri 2 前提条件]
 ```bash
 npm ci
 npm ci --prefix mcp-server
+npm run mcp:build
 npm run tauri dev
 ```
 
 `npm ci --prefix mcp-server` は必須です。`npm run build` は同梱の MCP Server もコンパイルするため、その依存関係がないと失敗します。
+
+初めて `npm run tauri dev` または `cargo test` を実行する前と、`mcp-server/src/` を変更した後には `npm run mcp:build` を実行してください。`src-tauri/tauri.conf.json` は `mcp-server/dist/index.js` をリソースとして同梱し、リソースファイルがないと Tauri のビルドスクリプトは停止します。このファイルはビルドで生成され、Git には含まれません。`npm run tauri dev` は Rust のコンパイル前に Vite（`npm run dev`）だけを起動するため、このファイルを作りません。`npm run build`、`npm test`、`npm run tauri build` はこのファイルを作ります。
 
 リリースビルド：
 

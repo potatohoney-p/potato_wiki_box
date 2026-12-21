@@ -47,10 +47,13 @@ potato box 是 Yong Su 的 [LLM Wiki](https://github.com/nashsu/llm_wiki)（GPL-
 ```bash
 npm ci
 npm ci --prefix mcp-server
+npm run mcp:build
 npm run tauri dev
 ```
 
 `npm ci --prefix mcp-server` 是必需的：`npm run build` 会同时编译内置的 MCP Server，缺少其依赖时会失败。
+
+首次运行 `npm run tauri dev` 或 `cargo test` 之前，以及修改 `mcp-server/src/` 之后，还需要运行 `npm run mcp:build`。`src-tauri/tauri.conf.json` 将 `mcp-server/dist/index.js` 作为资源打包，资源文件缺失时 Tauri 构建脚本会中止。该文件由构建生成，不在 Git 中。`npm run tauri dev` 在编译 Rust 之前只启动 Vite（`npm run dev`），不会生成该文件；`npm run build`、`npm test` 和 `npm run tauri build` 会生成它。
 
 生产构建：
 
