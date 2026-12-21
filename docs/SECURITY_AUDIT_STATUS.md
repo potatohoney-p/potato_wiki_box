@@ -7,8 +7,7 @@ below before relying on these numbers.
 
 ## Measurement
 
-- Base commit: `0067878` (before), branch `portfolio-upgrade-2026-12` with the
-  dependency commit applied (after).
+- Commits: `0067878` (before) and `c6a5dc2`, the dependency commit (after).
 - Environment: Windows 11, Node 26.1.0, npm 11.13.0, after a clean `npm ci` and
   `npm ci --prefix mcp-server`. CI uses Node 22 on ubuntu-22.04; CI has not yet
   run on this change.
@@ -42,19 +41,36 @@ npm --prefix mcp-server audit --audit-level=high
    7.1.2, `@modelcontextprotocol/sdk` 1.29.0 to 1.32.3 (in `mcp-server/`), and
    shadcn 4.14.0 to 4.24.1. In shadcn 4.24.1, `tailwind.css` only adds a
    `prefers-reduced-motion` rule to the shimmer utility.
+   `vue` and `@vue/server-renderer` went from 3.5.32 to 3.5.48, outside the
+   range of the high-severity advisory
+   [GHSA-g2v6-rqmx-r4w6](https://github.com/advisories/GHSA-g2v6-rqmx-r4w6)
+   (affected: `<3.5.42`). This is what cleared the `vue` finding. Both packages are
+   still in the production dependency tree, through `@milkdown/kit` ->
+   `@milkdown/components` -> `vue`. The app imports no Milkdown component
+   module, and the built `dist/assets/*.js` files contain no Vue code (no
+   `__v_isRef` marker, which Vue's reactivity runtime includes).
 3. `npm update @milkdown/kit @milkdown/theme-nord`. `npm audit fix` moved
-   `@milkdown/react` to 7.26.1, which drops its `@milkdown/crepe` dependency and
-   with it the vulnerable `vue` server renderer. That left two copies of
-   `@milkdown/core` (7.20.0 and 7.26.1), and `npm run typecheck` failed with
-   TS2322 in `src/components/editor/wiki-editor.tsx`. Updating the rest of the
-   Milkdown family to 7.26.1, still inside the declared `^7.20.0` ranges, gives
-   one `@milkdown/core` again.
+   `@milkdown/react` to 7.26.1, which no longer depends on `@milkdown/crepe`.
+   That left two copies of `@milkdown/core` (7.20.0 and 7.26.1), and
+   `npm run typecheck` failed with TS2322 in
+   `src/components/editor/wiki-editor.tsx`. Updating the rest of the Milkdown
+   family to 7.26.1, still inside the declared `^7.20.0` ranges, gives one
+   `@milkdown/core` again.
 
 No TypeScript major version, Rust crate, or version field was changed.
 
 After the change, all of these exit 0: `npm run typecheck`, `npm run test:mocks`
 (114 files, 1,580 tests passed), `npm run mcp:test` (14 passed), `npm run docs:check`,
 `npm run build`, and `node --check extension/popup.js`.
+
+Not verified at runtime: the change also updates code that runs in the
+webview, including `@milkdown/*` 7.20.0 to 7.26.1, mermaid 11.16.0 to
+11.17.2, and dompurify 3.4.12 to 3.5.2. The checks above cover type checking,
+unit tests, and the production build only. No test exercises the Milkdown
+editor (`src/components/editor/wiki-editor.tsx`), and the desktop app was not
+run, because `protoc` is not installed in the environment used here and the
+app needs a GUI session. Before a release, open a project with
+`npm run tauri dev` and check editing, saving, and a mermaid diagram.
 
 ## Still open
 
