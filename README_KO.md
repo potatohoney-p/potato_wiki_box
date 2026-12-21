@@ -71,7 +71,7 @@ potato box는 문서와 웹 자료를 가져와 구조화된 Markdown 페이지�
   </tr>
 </table>
 
-모든 화면은 영문 전용 합성 Atlas Research 프로젝트를 사용해 네이티브 데스크톱 앱에서 Playwright로 직접 검증하고 캡처했습니다. 출처와 재사용 기준은 [자산 설명](assets/readme/README.md)에 기록되어 있습니다.
+모든 화면은 영문 전용 합성 Atlas Research 프로젝트를 사용해 네이티브 데스크톱 앱에서 캡처했습니다. 캡처 도구는 이 저장소에 포함되어 있지 않아 저장소만으로는 이미지를 다시 만들 수 없습니다. 출처와 재사용 기준은 [자산 설명](assets/readme/README.md)에 기록되어 있습니다.
 
 ## 지식이 쌓이는 방식
 
@@ -108,16 +108,16 @@ potato box는 문서와 웹 자료를 가져와 구조화된 Markdown 페이지�
 
 ## 설치
 
-버전 태그를 발행하면 다음 결과물이 GitHub Release에 생성됩니다.
+아직 발행된 릴리스가 없습니다. 저장소에 태그가 없고 [Releases 페이지](https://github.com/potatohoney-p/potato_wiki_box/releases)도 비어 있으므로, 현재는 아래 방법으로 소스에서 빌드해야만 실행할 수 있습니다.
 
-| 플랫폼 | 배포 파일 |
+태그로 실행되는 워크플로 [`build.yml`](.github/workflows/build.yml)은 `v*` 태그가 push되면 아래 결과물을 만들도록 설정되어 있습니다. 이 저장소에서는 아직 한 번도 실행되지 않았으므로 이 파일들은 아직 존재하지 않습니다.
+
+| 플랫폼 | 설정된 배포 파일 |
 | --- | --- |
 | Windows x64 | NSIS `.exe`, MSI `.msi` |
 | macOS Apple Silicon | `.dmg` |
 | Linux x64 및 ARM64 | AppImage, `.deb` |
-| Chromium/Firefox 호환 브라우저 | Release에 첨부되는 브라우저 클리퍼 ZIP |
-
-[GitHub Releases](https://github.com/potatohoney-p/potato_wiki_box/releases)에서 운영체제에 맞는 파일을 받습니다. 다시 만들 수 없는 프로젝트를 업그레이드하기 전에는 릴리스 노트를 확인하고 백업 복원을 먼저 검증하세요.
+| Chromium/Firefox 호환 브라우저 | 브라우저 클리퍼 ZIP |
 
 ### 소스에서 실행
 
@@ -142,6 +142,8 @@ npm run tauri dev
 npm run build
 npm run tauri build
 ```
+
+`npm ci --prefix mcp-server`는 필수입니다. `npm run build`는 번들 MCP 서버도 함께 컴파일하므로 그 의존성이 없으면 실패합니다. CI([`ci.yml`](.github/workflows/ci.yml))는 npm 설치, 테스트, `npm run build`를 실행하고, Linux, macOS, Windows에서 Rust 백엔드의 `cargo test`를 실행합니다. `npm run tauri dev`와 `npm run tauri build`는 CI에서 실행하지 않습니다.
 
 Windows 기여자는 표준 MSVC Build Tools 또는 [CONTRIBUTING.md](CONTRIBUTING.md)의 LLVM/xwin 구성을 사용할 수 있습니다.
 
@@ -199,7 +201,7 @@ Markdown과 가져온 원본이 장기 보존의 기준입니다. LanceDB는 다
 
 ### 브라우저 클리퍼
 
-`extension/`을 압축 해제 확장으로 불러오거나 태그 Release의 ZIP을 사용합니다. **Settings -> API + MCP**에서 API 토큰과 프로젝트 UUID를 설정합니다. 요청 크기 제한, 충돌 없는 파일명, 영속 대기 마커, 멱등성 receipt를 사용하므로 응답 시간 초과 뒤 재시도해도 같은 클립을 중복 생성하지 않습니다.
+`extension/`을 압축 해제 확장으로 불러옵니다. 패키징된 ZIP은 아직 발행되지 않았습니다. **Settings -> API + MCP**에서 API 토큰과 프로젝트 UUID를 설정합니다. 요청 크기 제한, 충돌 없는 파일명, 영속 대기 마커, 멱등성 receipt를 사용하므로 응답 시간 초과 뒤 재시도해도 같은 클립을 중복 생성하지 않습니다.
 
 ## 데이터, 프라이버시, 복구
 

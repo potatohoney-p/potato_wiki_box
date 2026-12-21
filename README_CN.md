@@ -34,12 +34,17 @@ potato box 导入文档，生成结构化 Markdown 页面，维护链接与来�
 
 ## 开始开发
 
+目前尚未发布任何版本：仓库没有标签，[Releases 页面](https://github.com/potatohoney-p/potato_wiki_box/releases)为空，因此只能从源码构建。
+
 需要 Node.js 22+、Rust stable、`protoc`，以及对应平台的 [Tauri 2 前置依赖](https://v2.tauri.app/start/prerequisites/)。
 
 ```bash
 npm ci
+npm ci --prefix mcp-server
 npm run tauri dev
 ```
+
+`npm ci --prefix mcp-server` 是必需的：`npm run build` 会同时编译内置的 MCP Server，缺少其依赖时会失败。
 
 生产构建：
 
