@@ -10,6 +10,7 @@ Notable user-facing changes are recorded here. The project follows semantic vers
 - Project ZIP backup, SHA-256 reporting, and guarded restore into a new directory.
 - Authenticated browser clipper queue with durable acknowledgements.
 - Public architecture, privacy, threat model, governance, security, and release documentation.
+- License and provenance notices in the distributed files: the browser extension package includes the GPL-3.0 text and a NOTICE, and the bundled MCP server file ends with the license texts of the npm packages it bundles.
 
 ### Changed
 
