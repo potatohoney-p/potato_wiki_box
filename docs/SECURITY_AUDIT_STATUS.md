@@ -14,8 +14,9 @@ below before relying on these numbers.
   their commit IDs depend on how they are merged into `main`; find them
   with `git log --grep`.
 - Environment: Windows 11, Node 26.1.0, npm 11.13.0, after a clean `npm ci` and
-  `npm ci --prefix mcp-server`. CI uses Node 22 on ubuntu-22.04; CI has not yet
-  run on these changes.
+  `npm ci --prefix mcp-server`. CI uses Node 22 on ubuntu-22.04. The first CI
+  run of these changes failed the audit step (item 5); the next run, with the
+  item 5 fix, passed it.
 - Re-run on 2026-12-21 on macOS 27 (arm64), Node 26.15.1, npm 11.21.3,
   with all changes described here applied, after a clean `npm ci` in both
   package roots: the same result as the last column (root: exit 0, 6 low;
@@ -87,7 +88,9 @@ npm --prefix mcp-server audit --audit-level=high
 5. On 2026-12-22 the first CI run of this branch failed the root audit:
    [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)
    (parse5 7.0.0 - 8.1.0, high), reached through `hast-util-from-html`
-   2.0.3, had been published after the 2026-12-21 measurement.
+   2.0.3. The advisory was published on 2026-11-19, but GitHub reviewed it
+   only at 2026-12-21 19:30 UTC, after the 2026-12-21 measurement, which did
+   not report it.
    `npm audit fix --package-lock-only` (without `--force`) moved
    `hast-util-from-html` to 2.1.0, which is inside its declared range and
    depends on parse5 8.1.1 (and entities 9.0.0). Only `package-lock.json`
