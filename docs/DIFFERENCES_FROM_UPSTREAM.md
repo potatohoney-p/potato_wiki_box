@@ -90,10 +90,11 @@ git log --reverse --numstat --date=short --format='%h %ad %an %s' d0437e84..HEAD
 ```
 
 "Files" counts non-lockfile text files. Lockfile lines are listed
-separately because they are machine-generated. Commits up to `0067878`
-are identified by commit ID. The 2026-12-21 commits are identified by
-their subject line, because their commit IDs depend on how they are merged
-into `main`; find them with `git log --grep`.
+separately because they are machine-generated. The 2026-12-21 commits
+reached `main` through a rebase merge
+([#91](https://github.com/potatohoney-p/potato_wiki_box/pull/91)), so their
+IDs on `main` differ from those on the pull request branch; the IDs below
+are the ones on `main`.
 
 | Commit | Date | Summary | Files | Lines +/- | Lockfiles +/- | Binary files |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -103,10 +104,10 @@ into `main`; find them with `git log --grep`.
 | `d509fdd` | 2026-07-23 | Dependency advisory patches (`@hono/node-server` override, Cargo.lock) | 2 | +6 / -0 | +26 / -39 | 0 |
 | `2979a99` | 2026-07-23 | CodeQL findings: MinerU, embedding, extension link handling | 15 | +362 / -52 | 0 | 0 |
 | `0067878` | 2026-07-23 | README workspace screenshots (#10) | 6 | +15 / -13 | 0 | 5 |
-| `fix(deps): clear high/critical npm audit findings` | 2026-12-21 | Clear high/critical npm audit findings; move `shadcn` to devDependencies ([audit status](SECURITY_AUDIT_STATUS.md)) | 3 | +71 / -1 | +1,665 / -2,454 | 0 |
-| `docs: describe the real install path and drop unverified claims` | 2026-12-21 | README install section: no release exists; remove unverified screenshot claim | 5 | +29 / -15 | 0 | 0 |
-| `fix(deps): raise @hono/node-server override to 2.1.13` | 2026-12-21 | Raise the `@hono/node-server` override from 2.0.11 to 2.1.13 in both `package.json` files ([audit status](SECURITY_AUDIT_STATUS.md)) | 3 | +25 / -9 | +4 / -4 | 0 |
-| `docs(readme): build the MCP resource before running tauri dev` | 2026-12-21 | README install section: run `npm run mcp:build` before `npm run tauri dev`, because Tauri bundles the generated `mcp-server/dist/index.js` | 4 | +18 / -2 | 0 | 0 |
+| `761337a` | 2026-12-21 | Clear high/critical npm audit findings; move `shadcn` to devDependencies ([audit status](SECURITY_AUDIT_STATUS.md)) | 3 | +71 / -1 | +1,665 / -2,454 | 0 |
+| `fc54ef7` | 2026-12-21 | README install section: no release exists; remove unverified screenshot claim | 5 | +29 / -15 | 0 | 0 |
+| `b4b501e` | 2026-12-21 | Raise the `@hono/node-server` override from 2.0.11 to 2.1.13 in both `package.json` files ([audit status](SECURITY_AUDIT_STATUS.md)) | 3 | +25 / -9 | +4 / -4 | 0 |
+| `50c5760` | 2026-12-21 | README install section: run `npm run mcp:build` before `npm run tauri dev`, because Tauri bundles the generated `mcp-server/dist/index.js` | 4 | +18 / -2 | 0 | 0 |
 
 The other 2026-12-21 commits change no program logic. They add or edit
 this document, the measurement script, the documentation link checker, the
