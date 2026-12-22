@@ -1,6 +1,6 @@
 # Dependency audit status
 
-Last updated: 2026-12-21. This file records the state of the npm dependency
+Last updated: 2026-12-22. This file records the state of the npm dependency
 audit that CI runs (`.github/workflows/ci.yml`, step "Dependency audit") and
 what is still open. Advisory databases change daily, so re-run the commands
 below before relying on these numbers.
@@ -84,6 +84,17 @@ npm --prefix mcp-server audit --audit-level=high
    no longer pulls in `@modelcontextprotocol/sdk`). It is kept at the same version so that a
    dependency which brings the package back cannot resolve to a vulnerable
    release.
+5. On 2026-12-22 the first CI run of this branch failed the root audit:
+   [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)
+   (parse5 7.0.0 - 8.1.0, high), reached through `hast-util-from-html`
+   2.0.3, had been published after the 2026-12-21 measurement.
+   `npm audit fix --package-lock-only` (without `--force`) moved
+   `hast-util-from-html` to 2.1.0, which is inside its declared range and
+   depends on parse5 8.1.1 (and entities 9.0.0). Only `package-lock.json`
+   changed. Afterwards `npm audit --audit-level=high` exits 0 again with the
+   same 6 low findings, and `npm run typecheck`, `npm test`, `npm run build`
+   and `node --check extension/popup.js` exit 0 (macOS 27, Node 26.15.1, after
+   `npm ci` in both package roots).
 
 No TypeScript major version, Rust crate, or version field was changed.
 
