@@ -72,7 +72,7 @@ jobs:
           targets: ${{ matrix.rust_target }}
 
       - name: Install protoc
-        uses: taiki-e/install-action@c44f6b046f1c29ae5918b1e0bfdbb2f1813836fd # v2.84.1
+        uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
           tool: protoc@3.23.4
 
