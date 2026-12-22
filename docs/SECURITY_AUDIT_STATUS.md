@@ -7,12 +7,11 @@ below before relying on these numbers.
 
 ## Measurement
 
-- Revisions: `0067878` (before), then after the commit
-  `fix(deps): clear high/critical npm audit findings`, then after the
-  commit `fix(deps): raise @hono/node-server override to 2.1.13`
-  (item 4 below). The 2026-12-21 commits are named by subject because
-  their commit IDs depend on how they are merged into `main`; find them
-  with `git log --grep`.
+- Revisions: `0067878` (before), then after `761337a`
+  (`fix(deps): clear high/critical npm audit findings`), then after
+  `b4b501e` (`fix(deps): raise @hono/node-server override to 2.1.13`,
+  item 4 below). These are the commit IDs on `main` after the rebase
+  merge of [#91](https://github.com/potatohoney-p/potato_wiki_box/pull/91).
 - Environment: Windows 11, Node 26.1.0, npm 11.13.0, after a clean `npm ci` and
   `npm ci --prefix mcp-server`. CI uses Node 22 on ubuntu-22.04. The first CI
   run of these changes failed the audit step (item 5); the next run, with the
